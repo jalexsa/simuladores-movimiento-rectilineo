@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Simulador MRU - Posición vs Tiempo</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 20px; }
+    input, button { padding: 5px; margin: 5px; }
+    table, th, td { border: 1px solid black; border-collapse: collapse; padding: 5px; }
+  </style>
+</head>
+<body>
+  <h1>Simulación de Movimiento Rectilíneo Uniforme (MRU)</h1>
+
+  <h3>1. Ingrese los datos del experimento:</h3>
+  <label>Tipo de movimiento: <input id="tipo" type="text" value="Caminar normal"></label><br>
+  <label>Distancia total (m): <input id="distancia" type="number" value="20"></label><br>
+  <label>Tiempo total (s): <input id="tiempo" type="number" value="8"></label><br>
+  <button onclick="generar()">Generar tabla y gráfico</button>
+
+  <h3>2. Resultados:</h3>
+  <p><strong>Rapidez (m/s):</strong> <span id="rapidez"></span></p>
+
+  <h4>Tabla de posición y tiempo</h4>
+  <table id="tabla">
+    <thead>
+      <tr>
+        <th>Posición (m)</th>
+        <th>Tiempo (s)</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
+  <h3>3. Gráfico posición vs tiempo (x vs t)</h3>
+  <canvas id="grafico" width="600" height="400"></canvas>
+
+  <script>
+    function generar() {
+      const tipo = document.getElementById("tipo").value;
+      const distancia = parseFloat(document.getElementById("distancia").value);
+      const tiempo = parseFloat(document.getElementById("tiempo").value);
+      const rapidez = distancia / tiempo;
+      document.getElementById("rapidez").textContent = rapidez.toFixed(2);
+
+      // Calcular puntos de posición-tiempo (cada 1/4 del tiempo total)
+      const pasos = 4;
+      const tablaBody = document.getElementById("tabla").getElementsByTagName("tbody")[0];
+      tablaBody.innerHTML = "";
+      const posiciones = [];
+      const tiempos = [];
+
+      for (let i = 0; i <= pasos; i++) {
+        const t = (tiempo / pasos) * i;
+        const x = rapidez * t;
+        tiempos.push(t.toFixed(2));
+        posiciones.push(x.toFixed(2));
+        const fila = tablaBody.insertRow();
+        fila.insertCell().textContent = x.toFixed(2);
+        fila.insertCell().textContent = t.toFixed(2);
+      }
+
+      // Graficar con Chart.js
+      const ctx = document.getElementById('grafico').getContext('2d');
+      if (window.miGrafico) {
+        window.miGrafico.destroy();  // destruir gráfico anterior
+      }
+      window.miGrafico = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: tiempos,
+          datasets: [{
+            label: 'Posición (m)',
+            data: posiciones,
+            borderWidth: 2,
+            fill: false,
+            tension: 0
+          }]
+        },
+        options: {
+          scales: {
+            x: {
+              title: { display: true, text: 'Tiempo (s)' }
+            },
+            y: {
+              title: { display: true, text: 'Posición (m)' }
+            }
+          }
+        }
+      });
+    }
+  </script>
+</body>
+</html>
